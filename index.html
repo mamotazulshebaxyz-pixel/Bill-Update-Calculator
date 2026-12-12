@@ -24,7 +24,7 @@
                 <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="text-xs px-3 py-1.5 rounded-full font-medium bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-yellow-400 shadow transition flex items-center gap-1.5">
                     <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
                 </button>
-                <span class="text-sm font-normal bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-3 py-1 rounded-full">v2.1</span>
+                <span class="text-sm font-normal bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-3 py-1 rounded-full">v2.2</span>
             </div>
         </h1>
 
@@ -84,7 +84,7 @@
 
         <!-- Overall/Grand Discount Section -->
         <div class="mb-6 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/50 p-4 rounded-lg">
-            <h2 class="text-sm font-semibold text-purple-900 dark:text-purple-300 mb-2">Overall / Total Bill Discount (টোটাল বিলে অতিরিক্ত ডিসকাউন্ট)</h2>
+            <h2 class="text-sm font-semibold text-purple-900 dark:text-purple-300 mb-2">অর্ডারে মোট কত টাকা ডিসকাউন্ট দেওয়া আছে</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Total Overall Discount Amount</label>
@@ -148,11 +148,9 @@
             }
         }
 
-        function addServiceRow(unitPrice, units, discount, discountType) {
+        function addServiceRow(unitPrice, units) {
             if (unitPrice === undefined) unitPrice = "";
             if (units === undefined) units = 1;
-            if (discount === undefined) discount = "";
-            if (discountType === undefined) discountType = "flat";
 
             var container = document.getElementById("serviceRowsContainer");
             var rowId = Date.now() + Math.random();
@@ -164,23 +162,13 @@
             var sVatRate = parseFloat(document.getElementById('serviceVatRate').value) || 4.5;
 
             rowDiv.innerHTML = 
-                '<div class="sm:col-span-3">' +
+                '<div class="sm:col-span-4">' +
                     '<label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Unit Price</label>' +
                     '<input type="number" placeholder="Unit Price" value="' + unitPrice + '" class="w-full px-3 py-2 text-sm border dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-white unit-price" oninput="calculateAll()">' +
                 '</div>' +
-                '<div class="sm:col-span-1">' +
+                '<div class="sm:col-span-2">' +
                     '<label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Units</label>' +
                     '<input type="number" placeholder="Units" value="' + units + '" class="w-full px-3 py-2 text-sm border dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-white units" oninput="calculateAll()">' +
-                '</div>' +
-                '<div class="sm:col-span-3">' +
-                    '<label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Discount</label>' +
-                    '<div class="flex gap-1">' +
-                        '<input type="number" placeholder="Discount" value="' + discount + '" class="w-full px-3 py-2 text-sm border dark:border-slate-600 rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-white service-discount" oninput="calculateAll()">' +
-                        '<select class="px-2 py-2 text-xs border dark:border-slate-600 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold discount-type" onchange="calculateAll()">' +
-                            '<option value="flat"' + (discountType === 'flat' ? ' selected' : '') + '>Tk</option>' +
-                            '<option value="percent"' + (discountType === 'percent' ? ' selected' : '') + '>%</option>' +
-                        '</select>' +
-                    '</div>' +
                 '</div>' +
                 '<div class="sm:col-span-2">' +
                     '<label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 row-vat-label">VAT (' + sVatRate + '%)</label>' +
@@ -190,7 +178,7 @@
                     '<label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Total (incl. VAT)</label>' +
                     '<input type="text" readonly placeholder="Total" class="w-full px-3 py-2 text-sm border dark:border-slate-600 rounded bg-slate-100 dark:bg-slate-900/50 font-semibold text-slate-800 dark:text-slate-200 row-total">' +
                 '</div>' +
-                '<div class="sm:col-span-1 flex items-end justify-end gap-1.5 pt-5">' +
+                '<div class="sm:col-span-2 flex items-end justify-end gap-1.5 pt-5">' +
                     '<button type="button" class="update-target-btn bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-2 rounded shadow font-semibold flex items-center gap-1">🎯 আপডেট</button>' +
                     '<button type="button" class="remove-row-btn text-red-500 hover:text-red-700 text-sm px-2 py-2 font-bold">✕</button>' +
                 '</div>';
@@ -232,23 +220,12 @@
 
             rows.forEach(function(row) {
                 var vatLabel = row.querySelector('.row-vat-label');
-                if(vatLabel) vatLabel.innerText = "VAT (" + serviceVatPercent + "%)";
+                if (vatLabel) vatLabel.innerText = "VAT (" + serviceVatPercent + "%)";
 
                 var unitPrice = parseFloat(row.querySelector('.unit-price').value) || 0;
                 var units = parseFloat(row.querySelector('.units').value) || 1;
-                var discountVal = parseFloat(row.querySelector('.service-discount').value) || 0;
-                var discountType = row.querySelector('.discount-type').value;
 
-                var grossPrice = unitPrice * units;
-                var discountAmount = 0;
-
-                if (discountType === 'percent') {
-                    discountAmount = grossPrice * (discountVal / 100);
-                } else {
-                    discountAmount = discountVal;
-                }
-
-                var subtotal = grossPrice - discountAmount;
+                var subtotal = unitPrice * units;
                 if (subtotal < 0) subtotal = 0;
 
                 var vat = subtotal * serviceVatRate;
@@ -319,12 +296,8 @@
                 if (row !== targetRow) {
                     var unitPrice = parseFloat(row.querySelector('.unit-price').value) || 0;
                     var units = parseFloat(row.querySelector('.units').value) || 1;
-                    var discountVal = parseFloat(row.querySelector('.service-discount').value) || 0;
-                    var discountType = row.querySelector('.discount-type').value;
 
-                    var grossPrice = unitPrice * units;
-                    var discountAmount = discountType === 'percent' ? grossPrice * (discountVal / 100) : discountVal;
-                    var subtotal = grossPrice - discountAmount;
+                    var subtotal = unitPrice * units;
                     if (subtotal < 0) subtotal = 0;
                     otherRowsSubtotal += subtotal;
                     otherRowsVat += subtotal * serviceVatRate;
@@ -349,29 +322,15 @@
             var targetRowTotalWithVatNeeded = requiredTotalBeforeOverall - (otherRowsSubtotal + otherRowsVat + materialTotalWithVat);
 
             if (targetRowTotalWithVatNeeded < 0) {
-                alert("Target Amount অত্যন্ত কম, অন্য লাইনের যোগফল টার্গেটের চেয়ে বেশি হয়ে গেছে!");
+                alert("Target Amount অত্যন্ত কম, অন্য লাইনের যোগফল টার্গেটের চেয়ে বেশি হয়ে গেছে!");
                 return;
             }
 
             var units = parseFloat(targetRow.querySelector('.units').value) || 1;
-            var discountVal = parseFloat(targetRow.querySelector('.service-discount').value) || 0;
-            var discountType = targetRow.querySelector('.discount-type').value;
+            if (units <= 0) units = 1;
 
             var targetRowSubtotalNeeded = targetRowTotalWithVatNeeded / (1 + serviceVatRate);
-
-            var targetGrossNeeded = 0;
-            if (discountType === 'percent') {
-                var discFactor = 1 - (discountVal / 100);
-                if (discFactor <= 0) {
-                    alert("সার্ভিস ডিসকাউন্ট ১০০% বা তার বেশি হতে পারবে না!");
-                    return;
-                }
-                targetGrossNeeded = targetRowSubtotalNeeded / discFactor;
-            } else {
-                targetGrossNeeded = targetRowSubtotalNeeded + discountVal;
-            }
-
-            var calculatedUnitPrice = targetGrossNeeded / units;
+            var calculatedUnitPrice = targetRowSubtotalNeeded / units;
             if (calculatedUnitPrice < 0) calculatedUnitPrice = 0;
 
             targetRow.querySelector('.unit-price').value = calculatedUnitPrice.toFixed(2);
@@ -380,9 +339,9 @@
 
         window.onload = function() {
             document.getElementById('addServiceBtn').addEventListener('click', function() {
-                addServiceRow("", 1, "", "flat");
+                addServiceRow("", 1);
             });
-            addServiceRow("", 1, "", "flat");
+            addServiceRow("", 1);
         };
     </script>
 </body>
